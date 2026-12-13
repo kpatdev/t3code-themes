@@ -2,39 +2,116 @@
 
 Themes for [T3 Code](https://github.com/pingdotgg/t3code).
 
+All seven share the **streak engine**: no outlines, frosted panels, and a Gemini-style light streak around the message box. It's calm while idle, then makes one bright lap when you send and keeps orbiting in a randomly picked palette while the agent works.
+
+The GIFs are recorded from each theme's real CSS on a mock of the T3 Code window ([`scripts/record.ts`](scripts/record.ts)), not from the app itself.
+
 ## Themes
 
 ### Cool Slate (Frost/Storm)
 
 [`themes/cool-slate-frost-storm.json`](themes/cool-slate-frost-storm.json)
 
-A cool blue-slate theme with a steel-blue accent.
+![Cool Slate (Frost/Storm): idle streak, then a send](media/cool-slate-frost-storm.gif)
 
-- **Storm** in dark mode: near-black slate. **Frost** in light mode: icy off-white.
-- **No outlines:** no border on the message box, your messages, code blocks, buttons, inputs, menus or the sidebar edge. Surfaces are separated by shade and soft glows instead.
-- **Atmosphere:** a soft steel-blue glow that drifts slowly at the bottom of the chat, plus a light grain.
-- **Frosted panels:** menus, popovers, dialogs and the thread details card blur what's behind them.
-- **Message box light streak** (Gemini-style):
-  - While idle, a muted multicolor streak (sage, sand, clay, periwinkle) circles the box.
-  - When you send, it makes one quick bright lap, then keeps orbiting while the agent works, in a palette picked at random from eight: Aurora, Sunset, Glacier, Indigo, Rose quartz, Mint, Moonlight and Steel blue.
-- **Working cues:** the box's glow brightens while the agent works, the "Working" status in the sidebar and the live "Thinking" and tool lines get a steel-blue shimmer, and their icons pulse gently.
-- **Small motion:** messages rise in as they appear, menus scale up from where they open, sidebar rows ease on hover, and the send button glows and presses down.
+A cool blue-slate theme with a steel-blue accent. **Storm** in dark mode is a near-black slate, and **Frost** in light mode is an icy off-white.
 
-All animations turn off when "Reduce motion" is on in macOS.
+- **Idle streak:** muted multicolor (sage, sand, clay, periwinkle).
+- **Working palettes:** Aurora, Sunset, Glacier, Indigo, Rose quartz, Mint, Moonlight and Steel blue.
+- **Atmosphere:** a soft steel-blue glow that drifts at the bottom of the chat, plus a light grain.
+
+### Coolnight
+
+[`themes/coolnight.json`](themes/coolnight.json)
+
+![Coolnight: idle streak, then a send](media/coolnight.gif)
+
+![Coolnight Light: idle streak, then a send](media/coolnight-light.gif)
+
+The Coolnight colors from the VS Code, Warp and opencode themes: deep navy with a mint accent, neon cyan, purple and pink, and a mint glow at the bottom of the chat. Light mode is Coolnight Light, an icy off-white with a deep green accent. It has its own streak colors, so they stay visible on the light background.
+
+- **Idle streak:** soft neon (mint, cyan, purple, pink) with a pale ice tip.
+- **Working palettes:** Coolnight, Mint, Cyan, Purple haze, Neon, Sunrise, Electric and Synth.
+
+### Warm Ember
+
+[`themes/warm-ember.json`](themes/warm-ember.json)
+
+![Warm Ember: idle streak, then a send](media/warm-ember.gif)
+
+Charcoal and amber, with a warm drifting glow. Light mode (Ash) is a warm off-white with a burnt-orange accent.
+
+- **Idle streak:** smoldering ash, rust, amber and coal red.
+- **Working palettes:** Ember, Flame, Copper, Honey, Dusk, Rose gold, Gold leaf and Lava.
+
+### Paper
+
+[`themes/paper.json`](themes/paper.json)
+
+![Paper: idle streak, then a send](media/paper.gif)
+
+Light-first, for daytime: warm paper and an ink-blue accent. It has no background glow, only a faint grain. Dark mode is a soft charcoal.
+
+- **Idle streak:** a graphite pencil line that fades into ink.
+- **Working palettes:** Ink blue, Indigo ink, Teal ink, Crimson, Forest, Plum, Sepia and Highlighter.
+
+### OLED Void
+
+[`themes/oled-void.json`](themes/oled-void.json)
+
+![OLED Void: idle streak, then a send](media/oled-void.gif)
+
+True black for OLED screens, with no grain, glow or resting shadow. The streak is a 1px neon line. Light mode is plain white with a teal accent.
+
+- **Idle streak:** dim cyan.
+- **Working palettes:** Cyan, Magenta, Lime, Violet and Synthwave.
+
+### Mono
+
+[`themes/mono.json`](themes/mono.json)
+
+![Mono: idle streak, then a send](media/mono.gif)
+
+Grayscale only: every effect with the color taken out. In light mode the streak inverts so it stays visible.
+
+- **Idle streak:** a dim graphite trace.
+- **Working palettes:** White, Silver and Chrome.
 
 ### Cool Slate
 
 [`themes/cool-slate.json`](themes/cool-slate.json)
 
-The original, quieter version: blue-slate dark mode, soft off-white light mode and a steel-blue accent. It changes colors only, plus a few small touches: rounded scrollbars, rows and code blocks.
+![Cool Slate: idle streak, then a send](media/cool-slate.gif)
+
+The original Cool Slate colors: a lighter blue-slate than Storm, a soft off-white light mode and the same steel-blue accent. It has the same streak, palettes and effects as Cool Slate (Frost/Storm).
+
+## What the streak engine does
+
+- **No outlines:** no border on the message box, your messages, code blocks, buttons, inputs, menus or the sidebar edge. Surfaces are separated by shade and soft glows instead.
+- **Message box streak:** idle colors while you're typing. When you send, it makes one quick bright lap, then orbits in a palette picked at random for that send, and the glow under the box takes the same color.
+- **Sidebar working corner:** a thread that's working gets a small glowing triangle in its card's top-left corner. The open thread's corner matches its streak's palette. Threads you've navigated away from show the theme's base streak color, because their pick isn't on screen for the theme to read.
+- **Working cues:** the "Working" status in the sidebar and the live "Thinking" and tool lines shimmer, and their icons pulse gently.
+- **Frosted panels:** menus, popovers, dialogs and the thread details card blur what's behind them.
+- **Small motion:** messages rise in as they appear, menus scale up from where they open, sidebar rows ease on hover, and the send button glows and presses down.
+
+All animations turn off when "Reduce motion" is on in macOS.
 
 ## Install
 
 1. Open a theme file above and copy its JSON.
 2. In T3 Code, go to **Settings → Themes → Import theme** and paste it.
 
+## Development
+
+Every theme is generated. Edit the sources in `src/`, not the JSON in `themes/`.
+
+- [`src/engine.ts`](src/engine.ts) holds the shared CSS. Each theme in [`src/themes/`](src/themes) supplies its colors, `--cs-*` tokens, idle streak and working palettes. A theme can also give light mode its own idle streak and palettes (`light`), as Coolnight does.
+- `bun run build` writes `themes/<id>.json`.
+- `bun scripts/apply.ts <id>` installs a built theme into `~/.t3/userdata/themes`. The app watches that folder, so a theme that's already selected updates live.
+- `bun run gifs [id ...]` re-records the GIFs in `media/`. Add `--light` to record light mode. It needs Google Chrome and ffmpeg.
+
 ## Notes
 
-- Built and tested on T3 Code Nightly, in dark mode (Storm). Light mode (Frost) hasn't been checked as closely.
-- The CSS relies on some of the app's internal attributes and labels, such as the "Stop generation" button and the `live-tool-shine` class. A T3 Code update that renames them can switch off individual effects. The colors keep working either way.
-- Themes can't run code, so the "random" working palette is a hidden selector. It steps through the palettes every 0.3 seconds while the box is idle and freezes when the agent starts working.
+- Built and tested on T3 Code Nightly in dark mode. Light modes haven't been checked as closely in the real app.
+- The CSS relies on some of the app's internal attributes and labels, such as the "Stop generation" button, the sidebar's "Working" status and the `live-tool-shine` class. A T3 Code update that renames them can switch off individual effects. The colors keep working either way.
+- Themes can't run code, so the "random" palette comes from a hidden selector on the page root. It steps through the palettes every 0.3 seconds while the box is idle and freezes when the agent starts working. Which palette you get depends on how long the box sat idle. If you apply a theme mid-run, the first palette holds until the run ends.

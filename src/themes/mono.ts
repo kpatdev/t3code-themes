@@ -1,0 +1,77 @@
+import type { ThemeDef } from "../engine";
+import { roles, tokens } from "../roles";
+
+const dark = roles({
+  canvas: "#0a0a0a",
+  chrome: "#0f0f0f",
+  surface: "#0d0d0d",
+  raised: "#171717",
+  overlay: "#1b1b1b",
+  hover: "#141414",
+  active: "#1c1c1c",
+  border: "#222222",
+  text: "#d9d9d9",
+  muted: "#8a8a8a",
+  placeholder: "#6b6b6b",
+  accent: "#e6e6e6",
+  accentFg: "#0a0a0a",
+  accentHover: "#ffffff",
+  accentSurface: "#1f1f1f",
+  accentSurfaceFg: "#f0f0f0",
+  message: "#1c1c1c",
+  messageFg: "#ededed",
+  code: "#060606",
+  terminal: "#080808",
+  match: "#333333",
+  error: ["#d4d4d4", "#ffffff", "#262626"],
+  warning: ["#bdbdbd", "#e0e0e0", "#1f1f1f"],
+  update: ["#a8a8a8", "#d0d0d0", "#1a1a1a"],
+});
+
+const light = roles({
+  canvas: "#f7f7f7",
+  chrome: "#efefef",
+  surface: "#f2f2f2",
+  raised: "#ffffff",
+  overlay: "#ffffff",
+  hover: "#e6e6e6",
+  active: "#dedede",
+  border: "#dddddd",
+  text: "#171717",
+  muted: "#5e5e5e",
+  placeholder: "#8a8a8a",
+  accent: "#1f1f1f",
+  accentFg: "#ffffff",
+  accentHover: "#000000",
+  accentSurface: "#e6e6e6",
+  accentSurfaceFg: "#111111",
+  message: "#e8e8e8",
+  messageFg: "#171717",
+  code: "#efefef",
+  terminal: "#f7f7f7",
+  match: "#d4d4d4",
+  error: ["#2a2a2a", "#000000", "#e6e6e6"],
+  warning: ["#4a4a4a", "#2a2a2a", "#ececec"],
+  update: ["#5e5e5e", "#3a3a3a", "#efefef"],
+});
+
+export const mono: ThemeDef = {
+  id: "mono",
+  name: "Mono",
+  appearance: "dark",
+  description:
+    "Grayscale-only T3 Code theme, dark and light. Every effect from Cool Slate (Frost/Storm) with the color taken out: no outlines, frosted panels, a soft gray glow, and a light streak around the message box: a dim graphite trace while idle, bright white or silver while the agent works.",
+  colors: dark,
+  variants: { light },
+  tokens: {
+    light: tokens({ accent: "#1f1f1f", canvas: "#f7f7f7", pop: "#ffffffc4", shimBase: "#5e5e5e", shimHi: "#000000", shimInfoHi: "#9a9a9a", thumb: "#bdbdbd", dark: false }),
+    dark: tokens({ accent: "#e6e6e6", canvas: "#0a0a0a", pop: "#171717b8", shimBase: "#8a8a8a", shimHi: "#ffffff", shimInfoHi: "#ffffff", thumb: "#2a2a2a", dark: true, glow: 0.7 }),
+  },
+  lightInvert: true,
+  idle: ["#6b6b6b26", "#6b6b6b55", "#7a7a7a80", "#8a8a8a99", "#9a9a9aaa", "#bdbdbd"],
+  palettes: [
+    { name: "White", w0: "#ffffff26", w1: "#ffffff80", w2: "#f2f2f2", w3: "#ffffff", wh: "#ffffff" },
+    { name: "Silver", w0: "#c8c8c826", w1: "#c8c8c880", w2: "#c8c8c8", w3: "#dedede", wh: "#ffffff" },
+    { name: "Chrome", w0: "#8a8a8a33", w1: "#d8d8d8", w2: "#8a8a8a", w3: "#f0f0f0", wh: "#ffffff" },
+  ],
+};

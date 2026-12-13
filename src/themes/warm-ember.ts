@@ -1,0 +1,82 @@
+import type { ThemeDef } from "../engine";
+import { roles, tokens } from "../roles";
+
+const dark = roles({
+  canvas: "#0d0a08",
+  chrome: "#120e0b",
+  surface: "#100c09",
+  raised: "#1a1511",
+  overlay: "#1f1914",
+  hover: "#18130f",
+  active: "#211a14",
+  border: "#251e18",
+  text: "#e8dccd",
+  muted: "#9a8a78",
+  placeholder: "#7d6e5e",
+  accent: "#e0a458",
+  accentFg: "#1a1006",
+  accentHover: "#ebb978",
+  accentSurface: "#2a1d10",
+  accentSurfaceFg: "#f0c48c",
+  message: "#2a2017",
+  messageFg: "#f2e8dc",
+  code: "#080605",
+  terminal: "#0a0806",
+  match: "#3a2a17",
+  error: ["#e0796a", "#f0958a", "#241512"],
+  warning: ["#e0b45c", "#ecc883", "#241d12"],
+  update: ["#9cc48a", "#b4d8a4", "#172015"],
+});
+
+const light = roles({
+  canvas: "#faf5ef",
+  chrome: "#f1e9df",
+  surface: "#f5eee5",
+  raised: "#ffffff",
+  overlay: "#ffffff",
+  hover: "#ece2d5",
+  active: "#e6d8c6",
+  border: "#e3d6c6",
+  text: "#2a1f16",
+  muted: "#6e5d4b",
+  placeholder: "#8a7865",
+  accent: "#b4661f",
+  accentFg: "#ffffff",
+  accentHover: "#9a5518",
+  accentSurface: "#f5e3cf",
+  accentSurfaceFg: "#8a4c14",
+  message: "#f0e2d0",
+  messageFg: "#2a1f16",
+  code: "#f3ebe1",
+  terminal: "#faf5ef",
+  match: "#f0d9b8",
+  error: ["#b8433a", "#9c362e", "#fbe8e5"],
+  warning: ["#8c6411", "#7a570e", "#f7efdc"],
+  update: ["#4f7a3a", "#40662e", "#e6f1df"],
+});
+
+export const warmEmber: ThemeDef = {
+  id: "warm-ember",
+  name: "Warm Ember",
+  appearance: "dark",
+  description:
+    "Charcoal and amber theme for T3 Code, with a light variant (Ash). No outlines, frosted panels, a warm drifting glow, and a light streak around the message box: smoldering embers while idle, a randomly picked fire palette while the agent works.",
+  colors: dark,
+  variants: { light },
+  tokens: {
+    light: tokens({ accent: "#b4661f", canvas: "#faf5ef", pop: "#ffffffc4", shimBase: "#6e5d4b", shimHi: "#b4661f", shimInfoHi: "#f0c48c", thumb: "#c9b8a4", dark: false }),
+    dark: tokens({ accent: "#e0a458", canvas: "#0d0a08", pop: "#1a1511b8", shimBase: "#9a8a78", shimHi: "#fbefe0", shimInfoHi: "#fbe6c8", thumb: "#2e251d", dark: true, glow: 1.1 }),
+  },
+  // smoldering: ash, rust, amber, coal red, with a warm white tip
+  idle: ["#8a7a6a40", "#8a7a6a", "#b8653a", "#d99a4e", "#a8493a", "#f5e6d3"],
+  palettes: [
+    { name: "Ember", w0: "#e0784040", w1: "#e07840", w2: "#f0a050", w3: "#ffd08a", wh: "#fff4e4" },
+    { name: "Flame", w0: "#e8503a40", w1: "#e8503a", w2: "#f08a3a", w3: "#f8c04a", wh: "#fff6dc" },
+    { name: "Copper", w0: "#c8784a2b", w1: "#c8784a80", w2: "#d8925e", w3: "#d8925e", wh: "#fbe8da" },
+    { name: "Honey", w0: "#e8b4502b", w1: "#e8b45080", w2: "#f0c460", w3: "#f0c460", wh: "#fff6dc" },
+    { name: "Dusk", w0: "#d8706a40", w1: "#d8706a", w2: "#c8648e", w3: "#9a6ac8", wh: "#f8e8f4" },
+    { name: "Rose gold", w0: "#e0a0902b", w1: "#e0a09080", w2: "#e8b0a0", w3: "#e8b0a0", wh: "#fdf0ec" },
+    { name: "Gold leaf", w0: "#d8b86a1f", w1: "#d8b86a80", w2: "#e6cc84", w3: "#e6cc84", wh: "#ffffff" },
+    { name: "Lava", w0: "#c8302a40", w1: "#c8302a", w2: "#e85a2a", w3: "#f8963a", wh: "#ffe8c8" },
+  ],
+};

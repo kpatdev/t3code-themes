@@ -1,0 +1,9 @@
+{
+  "name": "t3code-themes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "gifs": "bun scripts/record.ts"
+  }
+}

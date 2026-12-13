@@ -1,0 +1,82 @@
+import type { ThemeDef } from "../engine";
+import { roles, tokens } from "../roles";
+
+const light = roles({
+  canvas: "#f7f4ee",
+  chrome: "#efebe3",
+  surface: "#f2eee7",
+  raised: "#fffdf9",
+  overlay: "#fffdf9",
+  hover: "#e8e3d9",
+  active: "#e1dacd",
+  border: "#e2dccf",
+  text: "#1f2430",
+  muted: "#5c6270",
+  placeholder: "#868b96",
+  accent: "#2b59c3",
+  accentFg: "#ffffff",
+  accentHover: "#22489f",
+  accentSurface: "#e3e9f6",
+  accentSurfaceFg: "#22489f",
+  message: "#e9e4da",
+  messageFg: "#1f2430",
+  code: "#efebe3",
+  terminal: "#f7f4ee",
+  match: "#d8e0f2",
+  error: ["#b3362f", "#982d27", "#fbe9e6"],
+  warning: ["#8c6411", "#7a570e", "#f6eedb"],
+  update: ["#2e7a5a", "#25654a", "#e1f0e8"],
+});
+
+const dark = roles({
+  canvas: "#14161b",
+  chrome: "#181a20",
+  surface: "#16181d",
+  raised: "#1e2128",
+  overlay: "#22252d",
+  hover: "#1c1f25",
+  active: "#23272f",
+  border: "#262a32",
+  text: "#e4e1da",
+  muted: "#969aa4",
+  placeholder: "#757a85",
+  accent: "#8ea9ec",
+  accentFg: "#10172a",
+  accentHover: "#a6bcf2",
+  accentSurface: "#1c2438",
+  accentSurfaceFg: "#b4c6f4",
+  message: "#22252d",
+  messageFg: "#ece9e2",
+  code: "#101216",
+  terminal: "#121418",
+  match: "#2a3550",
+  error: ["#e07a72", "#f0968e", "#261718"],
+  warning: ["#d6b56f", "#e6c98c", "#24201a"],
+  update: ["#7fc4a4", "#9ad8bc", "#132219"],
+});
+
+export const paper: ThemeDef = {
+  id: "paper",
+  name: "Paper",
+  appearance: "light",
+  description:
+    "Light-first T3 Code theme: warm paper, ink-blue accent, no outlines and no background glow, made for daytime, with a soft dark variant. A fine ink streak circles the message box: graphite while idle, a randomly picked ink while the agent works.",
+  colors: light,
+  variants: { dark },
+  tokens: {
+    light: tokens({ accent: "#2b59c3", canvas: "#f7f4ee", pop: "#fffdf9d6", shimBase: "#5c6270", shimHi: "#2b59c3", shimInfoHi: "#9fb6ec", thumb: "#c4bfb4", dark: false, glow: 0, grain: 0.04 }),
+    dark: tokens({ accent: "#8ea9ec", canvas: "#14161b", pop: "#1e2128c4", shimBase: "#969aa4", shimHi: "#f4f1ea", shimInfoHi: "#e2e9fb", thumb: "#2e323b", dark: true, glow: 0, grain: 0.05 }),
+  },
+  // graphite pencil fading into ink: reads on paper and on the dark variant
+  idle: ["#7a808c33", "#7a808c", "#8e8a80", "#6a7a96", "#4e6aa8", "#3a4458"],
+  palettes: [
+    { name: "Ink blue", w0: "#2b59c333", w1: "#2b59c380", w2: "#2b59c3", w3: "#3d6ad4", wh: "#6f93e6" },
+    { name: "Indigo ink", w0: "#4a46b433", w1: "#4a46b480", w2: "#5a56c8", w3: "#5a56c8", wh: "#8f8ce6" },
+    { name: "Teal ink", w0: "#1f7a7a33", w1: "#1f7a7a80", w2: "#23908e", w3: "#23908e", wh: "#5cc0bc" },
+    { name: "Crimson", w0: "#b3364a33", w1: "#b3364a80", w2: "#c8455a", w3: "#c8455a", wh: "#ec8a98" },
+    { name: "Forest", w0: "#2e7a4a33", w1: "#2e7a4a80", w2: "#3a8e58", w3: "#3a8e58", wh: "#7cc496" },
+    { name: "Plum", w0: "#7a3a8a33", w1: "#7a3a8a80", w2: "#8e4aa0", w3: "#8e4aa0", wh: "#c28ad2" },
+    { name: "Sepia", w0: "#8a5a2a33", w1: "#8a5a2a80", w2: "#a06a34", w3: "#a06a34", wh: "#d4a26c" },
+    { name: "Highlighter", w0: "#2b59c333", w1: "#2b59c3", w2: "#7a4ad0", w3: "#c8455a", wh: "#e8a23a" },
+  ],
+};
