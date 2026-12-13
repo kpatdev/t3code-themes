@@ -31,6 +31,8 @@ export type ThemeDef = {
   lightInvert?: boolean;
   /** light-mode idle streak and working palettes (same count as `palettes`), for palettes that only read on dark */
   light?: { idle: ThemeDef["idle"]; palettes: Palette[] };
+  /** theme-specific CSS appended after the engine's */
+  extraCss?: string;
 };
 
 /** the app shows one of these buttons while the agent works (stop, or queue/steer once you type) */
@@ -175,7 +177,7 @@ ${lightCss}${t.lightInvert ? `:root:not(.dark) [data-slot="composer-host"]::afte
 
 /* respect Reduce motion */
 @media (prefers-reduced-motion: reduce){[data-workspace-area="conversation"]::after,[data-timeline-row-kind],[data-timeline-row-kind] svg,.live-tool-shine,[data-thread-item] [class*="text-info-foreground"],[data-sidebar-row]::before,:root,[data-slot="composer-host"],[data-slot="popover-popup"],[data-slot="menu-popup"],[data-slot="dialog-popup"]{animation:none !important}[data-thread-item]>*{transition:none !important}[data-slot="composer-host"]::after{opacity:0 !important}[data-thread-item]:hover>*{transform:none}}
-`;
+${t.extraCss ? `\n/* ${t.name} */\n${t.extraCss}\n` : ""}`;
 }
 
 export function buildTheme(t: ThemeDef) {

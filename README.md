@@ -2,7 +2,7 @@
 
 Themes for [T3 Code](https://github.com/pingdotgg/t3code).
 
-All seven share the **streak engine**: no outlines, frosted panels, and a Gemini-style light streak around the message box. It's calm while idle, then makes one bright lap when you send and keeps orbiting in a randomly picked palette while the agent works.
+All ten share the **streak engine**: no outlines, frosted panels, and a Gemini-style light streak around the message box. It's calm while idle, then makes one bright lap when you send and keeps orbiting in a randomly picked palette while the agent works.
 
 The GIFs are recorded from each theme's real CSS on a mock of the T3 Code window ([`scripts/record.ts`](scripts/record.ts)), not from the app itself.
 
@@ -32,6 +32,45 @@ The Coolnight colors from the VS Code, Warp and opencode themes: deep navy with 
 
 - **Idle streak:** soft neon (mint, cyan, purple, pink) with a pale ice tip.
 - **Working palettes:** Coolnight, Mint, Cyan, Purple haze, Neon, Sunrise, Electric and Synth.
+
+### Abyss
+
+[`themes/abyss.json`](themes/abyss.json)
+
+![Abyss: idle streak, then a send](media/abyss.gif)
+
+![Abyss light mode (Shallows): idle streak, then a send](media/abyss-light.gif)
+
+Deep-sea blue-black with a bioluminescent teal accent and a stronger teal glow rising from the bottom of the chat. Light mode (Shallows) is a sunlit sea-glass white with a deep teal accent.
+
+- **Idle streak:** drifting sea colors (teal, ocean blue, indigo).
+- **Working palettes:** Bioluminescence, Lagoon, Jellyfish, Anglerfish, Kelp, Deep blue, Coral and Pearl.
+
+### Aurora
+
+[`themes/aurora.json`](themes/aurora.json)
+
+![Aurora: idle streak, then a send](media/aurora.gif)
+
+![Aurora light mode (Dawn): idle streak, then a send](media/aurora-light.gif)
+
+A near-black polar sky with a mint accent. A faint green and violet aurora veil crosses the chat, with two glows drifting at the bottom. Light mode (Dawn) is a pale morning sky with a deep green accent and fainter bands.
+
+- **Idle streak:** green, teal, violet and rose.
+- **Working palettes:** Borealis, Australis, Green veil, Violet arc, Solar wind, Polar, Corona and Midnight.
+
+### Forest
+
+[`themes/forest.json`](themes/forest.json)
+
+![Forest: idle streak, then a send](media/forest.gif)
+
+![Forest light mode (Meadow): idle streak, then a send](media/forest-light.gif)
+
+Deep green-black with a sage accent. Light mode (Meadow) is a soft sunlit green-white with a deep moss accent.
+
+- **Idle streak:** fern, lichen, bark and moss.
+- **Working palettes:** Fern, Moss, Pine, Lichen, Firefly, Dew, Autumn leaf and Birch.
 
 ### Warm Ember
 
@@ -105,7 +144,7 @@ All animations turn off when "Reduce motion" is on in macOS.
 
 Every theme is generated. Edit the sources in `src/`, not the JSON in `themes/`.
 
-- [`src/engine.ts`](src/engine.ts) holds the shared CSS. Each theme in [`src/themes/`](src/themes) supplies its colors, `--cs-*` tokens, idle streak and working palettes. A theme can also give light mode its own idle streak and palettes (`light`), as Coolnight does.
+- [`src/engine.ts`](src/engine.ts) holds the shared CSS. Each theme in [`src/themes/`](src/themes) supplies its colors, `--cs-*` tokens, idle streak and working palettes. A theme can also give light mode its own idle streak and palettes (`light`), as Coolnight, Abyss, Aurora and Forest do, and add its own CSS (`extraCss`), as Aurora does for its bands.
 - `bun run build` writes `themes/<id>.json`.
 - `bun scripts/apply.ts <id>` installs a built theme into `~/.t3/userdata/themes`. The app watches that folder, so a theme that's already selected updates live.
 - `bun run gifs [id ...]` re-records the GIFs in `media/`. Add `--light` to record light mode. It needs Google Chrome and ffmpeg.
