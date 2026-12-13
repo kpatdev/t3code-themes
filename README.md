@@ -8,13 +8,13 @@ The GIFs are recorded from each theme's real CSS on a mock of the T3 Code window
 
 ## Themes
 
-### Cool Slate (Frost/Storm)
+### Slate
 
-[`themes/cool-slate-frost-storm.json`](themes/cool-slate-frost-storm.json)
+[`themes/slate.json`](themes/slate.json)
 
-![Cool Slate (Frost/Storm): idle streak, then a send](media/cool-slate-frost-storm.gif)
+![Slate: idle streak, then a send](media/slate.gif)
 
-A cool blue-slate theme with a steel-blue accent. **Storm** in dark mode is a near-black slate, and **Frost** in light mode is an icy off-white.
+A cool blue-slate theme with a steel-blue accent: near-black slate in dark mode, icy off-white in light mode. It was called Cool Slate (Frost/Storm).
 
 - **Idle streak:** muted multicolor (sage, sand, clay, periwinkle).
 - **Working palettes:** Aurora, Sunset, Glacier, Indigo, Rose quartz, Mint, Moonlight and Steel blue.
@@ -77,13 +77,13 @@ Grayscale only: every effect with the color taken out. In light mode the streak 
 - **Idle streak:** a dim graphite trace.
 - **Working palettes:** White, Silver and Chrome.
 
-### Cool Slate
+### Slate Classic
 
-[`themes/cool-slate.json`](themes/cool-slate.json)
+[`themes/slate-classic.json`](themes/slate-classic.json)
 
-![Cool Slate: idle streak, then a send](media/cool-slate.gif)
+![Slate Classic: idle streak, then a send](media/slate-classic.gif)
 
-The original Cool Slate colors: a lighter blue-slate than Storm, a soft off-white light mode and the same steel-blue accent. It has the same streak, palettes and effects as Cool Slate (Frost/Storm).
+The original colors: a lighter blue-slate than Slate, a soft off-white light mode and the same steel-blue accent. It has the same streak, palettes and effects as Slate. It was called Cool Slate.
 
 ## What the streak engine does
 

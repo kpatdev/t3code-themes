@@ -1,4 +1,4 @@
-// Expands a short list of seed colors into every T3 Code color role, the way Cool Slate assigns them.
+// Expands a short list of seed colors into every T3 Code color role, the way Slate assigns them.
 
 export type Seeds = {
   canvas: string;

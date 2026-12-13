@@ -1,10 +1,10 @@
 import type { ThemeDef } from "../engine";
 
-export const coolSlateFrostStorm: ThemeDef = {
-  id: "cool-slate-frost-storm",
-  name: "Cool Slate (Frost/Storm)",
+export const slate: ThemeDef = {
+  id: "slate",
+  name: "Slate",
   appearance: "dark",
-  description: "Cool blue-slate theme for T3 Code. Storm (near-black slate) in dark mode, Frost (icy off-white) in light mode, steel-blue accent, no outlines, frosted panels, and a Gemini-style light streak around the message box: muted multicolor while idle, a randomly picked palette while the agent works.",
+  description: "Cool blue-slate theme for T3 Code: near-black slate in dark mode, icy off-white in light mode, steel-blue accent, no outlines, frosted panels, and a Gemini-style light streak around the message box: muted multicolor while idle, a randomly picked palette while the agent works.",
   colors: {
     "canvas": "#080b0f",
     "accent": "#8ab4e0",

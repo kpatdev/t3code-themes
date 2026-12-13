@@ -1,14 +1,14 @@
 import type { ThemeDef } from "../engine";
 import { tokens } from "../roles";
-import { coolSlateFrostStorm } from "./cool-slate-frost-storm";
+import { slate } from "./slate";
 
-// The original Cool Slate colors (a lighter blue-slate than Storm), with the full streak engine.
-export const coolSlate: ThemeDef = {
-  id: "cool-slate",
-  name: "Cool Slate",
+// The original Cool Slate colors (a lighter blue-slate than Slate), with the full streak engine.
+export const slateClassic: ThemeDef = {
+  id: "slate-classic",
+  name: "Slate Classic",
   appearance: "dark",
   description:
-    "Cool blue-slate theme for T3 Code: blue-slate dark mode, soft off-white light mode, steel-blue accent, no outlines, frosted panels, and a Gemini-style light streak around the message box: muted multicolor while idle, a randomly picked palette while the agent works.",
+    "The original Slate colors for T3 Code: lighter blue-slate dark mode, soft off-white light mode, steel-blue accent, no outlines, frosted panels, and a Gemini-style light streak around the message box: muted multicolor while idle, a randomly picked palette while the agent works.",
   colors: {
     "canvas": "#0f141a",
     "accent": "#8ab4e0",
@@ -139,6 +139,6 @@ export const coolSlate: ThemeDef = {
     light: { ...tokens({ accent: "#3a6a9e", canvas: "#f5f7fa", pop: "#ffffffc4", shimBase: "#566275", shimHi: "#3a6a9e", shimInfoHi: "#9cc3ec", thumb: "#a5b0bf", dark: false }), "thumb-hover": "#8c98a9" },
     dark: { ...tokens({ accent: "#8ab4e0", canvas: "#0f141a", pop: "#1a212ab8", shimBase: "#8593a5", shimHi: "#eef4fb", shimInfoHi: "#e3effb", thumb: "#2c3746", dark: true }), "thumb-hover": "#3a4757" },
   },
-  idle: coolSlateFrostStorm.idle,
-  palettes: coolSlateFrostStorm.palettes,
+  idle: slate.idle,
+  palettes: slate.palettes,
 };

@@ -60,7 +60,7 @@ export const mono: ThemeDef = {
   name: "Mono",
   appearance: "dark",
   description:
-    "Grayscale-only T3 Code theme, dark and light. Every effect from Cool Slate (Frost/Storm) with the color taken out: no outlines, frosted panels, a soft gray glow, and a light streak around the message box: a dim graphite trace while idle, bright white or silver while the agent works.",
+    "Grayscale-only T3 Code theme, dark and light. Every effect from Slate with the color taken out: no outlines, frosted panels, a soft gray glow, and a light streak around the message box: a dim graphite trace while idle, bright white or silver while the agent works.",
   colors: dark,
   variants: { light },
   tokens: {
