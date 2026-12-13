@@ -1,5 +1,5 @@
 // A mock of the T3 Code window with the same data attributes the theme CSS targets, used for GIFs and previews.
-// The page exposes send(), which switches it from idle to working.
+// The page exposes send() (idle to working) and, for the effects demo, draft(), approve(), resolve(), finish() and fail().
 import { buildTheme, type ThemeDef } from "../src/engine";
 
 export function page(t: ThemeDef, mode: "light" | "dark") {
@@ -26,7 +26,13 @@ main[data-workspace-area="conversation"]{flex:1;display:flex;flex-direction:colu
 .chat-markdown{color:${c.text}}.chat-markdown code{background:${c.codeBackground};padding:1px 5px;border-radius:5px;font-size:12px}
 [data-timeline-row-kind="working"]{color:${c.textMuted};font-size:12.5px}
 [data-chat-composer-form]{padding:0 64px 26px}
-[data-slot="composer-host"]{position:relative;border-radius:18px;background:${c.surfaceRaised};height:96px;padding:13px 16px;color:${c.placeholder}}
+[data-slot="composer-host"]{position:relative;border-radius:18px;background:${c.surfaceRaised};height:96px;color:${c.text}}
+[data-chat-composer-main-surface]{position:absolute;inset:0;border-radius:inherit;z-index:10;padding:13px 16px}
+.text-placeholder{color:${c.placeholder};position:absolute;top:13px;left:16px;pointer-events:none}
+.wl{display:flex;gap:8px;align-items:center;color:${c.textMuted};font-size:12.5px}
+.wl b{font-weight:500;color:${c.text}}
+.ap{margin-left:auto;font-size:11.5px;padding:3px 9px;border-radius:6px;background:${c.accent};color:${c.accentForeground ?? c.canvas}}
+.err{color:${c.error}}
 [data-slot="composer-host"]::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .composer-tiptap{outline:none}
 .btn{position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:${c.messageAction};color:${c.messageActionForeground}}
@@ -47,15 +53,29 @@ ${row("crafted", "Rebuild thumbnails", "1d", "d")}
 <div data-timeline-row-kind="message" data-message-role="assistant" class="chat-markdown">Built <code>${t.id}.json</code> from the streak engine. Import it from Settings → Themes.</div>
 </div>
 <form data-chat-composer-form onsubmit="return false"><div data-slot="composer-host" id="host">
-<div class="composer-tiptap" id="ed">Ask anything. @ files, $ skills, / commands</div>
+<div data-chat-composer-main-surface="true">
+<div class="composer-tiptap" id="ed" contenteditable="true"></div>
+<div class="text-placeholder col-start-1" id="ph">Ask anything. @ files, $ skills, / commands</div>
 <span class="meta">Opus 5.5</span>
 <button class="btn" type="submit" id="btn" aria-label="Send message"><span>↑</span></button>
-</div></form></main>
+</div></div></form></main>
 <script>
 document.querySelector('[data-sidebar-row="a"]').setAttribute('aria-current','page');
+const $=(q)=>document.querySelector(q);
+const status=(row,cls,text,icon)=>{const st=$('[data-sidebar-row="'+row+'"] [data-st]');st.className='st inline-flex items-center gap-1 '+cls;st.innerHTML=(icon?'<svg class="lucide lucide-'+icon+'" width="0" height="0"></svg>':'')+text;};
+const stopBtn=(on)=>{const b=$('#btn');b.setAttribute('aria-label',on?'Stop generation':'Send message');b.className=on?'btn stop':'btn';b.innerHTML=on?'<i></i>':'<span>↑</span>';};
+const add=(html)=>$('#tl').insertAdjacentHTML('beforeend',html);
+const clearWorking=()=>document.querySelectorAll('[data-timeline-row-kind="working"]').forEach((e)=>e.remove());
+window.draft=(text)=>{const ed=$('#ed');ed.focus();$('#ph')?.remove();let i=0;const full=text||'Make the streak pick a new palette each send';const tick=()=>{ed.textContent=full.slice(0,++i);if(i<full.length)setTimeout(tick,45);};tick();};
+window.approve=()=>{add('<div class="wl" data-v2-item-type="approval_request" role="group" data-timeline-row-kind="approval"><b>Run command</b> bun run build<span class="ap">Approve</span></div>');status('a','font-medium text-warning-foreground','Approval','shield-question');};
+window.resolve=()=>{const r=$('[data-v2-item-type="approval_request"]');r.setAttribute('data-work-entry-id','1');r.querySelector('.ap').remove();status('a','font-medium text-info-foreground','Working 9s');};
+window.finish=()=>{clearWorking();stopBtn(false);add('<div data-timeline-row-kind="message" data-message-role="assistant" class="chat-markdown">Done. Each send now picks a palette.</div>');status('a','','now');};
+window.fail=()=>{clearWorking();stopBtn(false);add('<div class="wl err" data-v2-item-type="error" data-timeline-row-kind="error">Provider error: connection reset</div>');status('a','','now');status('c','font-medium text-error-foreground','Failed');};
 window.send=()=>{
+  const ed=$('#ed');const typed=ed.textContent;ed.textContent='';ed.blur();
+  if(!$('#ph'))ed.insertAdjacentHTML('afterend','<div class="text-placeholder col-start-1" id="ph">Ask anything. @ files, $ skills, / commands</div>');
   const tl=document.getElementById('tl');
-  tl.insertAdjacentHTML('beforeend','<div data-timeline-row-kind="message" data-message-role="user" style="display:flex;justify-content:flex-end"><div data-user-message-bubble>Make the streak pick a new palette each send</div></div>');
+  tl.insertAdjacentHTML('beforeend','<div data-timeline-row-kind="message" data-message-role="user" style="display:flex;justify-content:flex-end"><div data-user-message-bubble>'+(typed||'Make the streak pick a new palette each send')+'</div></div>');
   setTimeout(()=>tl.insertAdjacentHTML('beforeend','<div data-timeline-row-kind="working">Working for 2s</div>'),350);
   const b=document.getElementById('btn');b.setAttribute('aria-label','Stop generation');b.type='button';b.className='btn stop';b.innerHTML='<i></i>';
   const st=document.querySelector('[data-sidebar-row="a"] [data-st]');st.className='st inline-flex items-center gap-1 font-medium text-info-foreground';st.textContent='Working 2s';

@@ -1,6 +1,7 @@
 // Records a README GIF for each engine theme: a mock of the T3 Code window (same data attributes the theme CSS
 // targets) with the theme's real CSS, going from idle to working. Needs Google Chrome and ffmpeg.
-// Usage: bun scripts/record.ts [theme-id ...] [--light]
+// --effects records the longer demo instead (draft, send, approval, finish, send, fail) to media/<id>-effects.gif.
+// Usage: bun scripts/record.ts [theme-id ...] [--light] [--effects]
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,10 +9,15 @@ import { themes } from "../src/themes";
 import { page } from "./mock";
 
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const W = 960, H = 440, DSF = 1, SEND_AT = 2600, END_AT = 8600;
+const W = 960, H = 440, DSF = 1;
 
 const args = process.argv.slice(2);
 const forceLight = args.includes("--light");
+const effects = args.includes("--effects");
+// [ms from start, page call]; the recording ends at the last entry
+const SCRIPT: [number, string][] = effects
+  ? [[900, "draft()"], [3600, "send()"], [6400, "approve()"], [9400, "resolve()"], [11600, "finish()"], [14400, "send()"], [16600, "fail()"], [21000, ""]]
+  : [[2600, "send()"], [8600, ""]];
 const ids = args.filter((a) => !a.startsWith("--"));
 const picked = ids.length ? themes.filter((t) => ids.includes(t.id)) : themes;
 
@@ -47,6 +53,7 @@ async function record(t: (typeof themes)[number], mode: "light" | "dark", out: s
     const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
     const { sessionId: s } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: DSF, mobile: false }, s);
+    await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }, s);
     await cdp.send("Page.enable", {}, s);
     await cdp.send("Page.navigate", { url: `file://${html}` }, s);
     await Bun.sleep(600);
@@ -59,9 +66,12 @@ async function record(t: (typeof themes)[number], mode: "light" | "dark", out: s
       cdp.send("Page.screencastFrameAck", { sessionId: m.params.sessionId }, s);
     });
     await cdp.send("Page.startScreencast", { format: "png", everyNthFrame: 1, maxWidth: W * DSF, maxHeight: H * DSF }, s);
-    await Bun.sleep(SEND_AT);
-    await cdp.send("Runtime.evaluate", { expression: "send()" }, s);
-    await Bun.sleep(END_AT - SEND_AT);
+    let at = 0;
+    for (const [ms, call] of SCRIPT) {
+      await Bun.sleep(ms - at);
+      at = ms;
+      if (call) await cdp.send("Runtime.evaluate", { expression: call }, s);
+    }
     await cdp.send("Page.stopScreencast", {}, s);
     await Bun.sleep(300);
     // concat list with each frame's real duration
@@ -81,5 +91,5 @@ async function record(t: (typeof themes)[number], mode: "light" | "dark", out: s
 
 for (const t of picked) {
   const mode = forceLight ? "light" : t.appearance;
-  await record(t, mode, `media/${t.id}${forceLight && t.appearance !== "light" ? "-light" : ""}.gif`);
+  await record(t, mode, `media/${t.id}${forceLight && t.appearance !== "light" ? "-light" : ""}${effects ? "-effects" : ""}.gif`);
 }

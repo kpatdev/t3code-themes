@@ -126,9 +126,17 @@ The original colors: a lighter blue-slate than Slate, a soft off-white light mod
 
 ## What the streak engine does
 
+![Streak effects in Slate: a draft speeds up the idle streak, a send makes one lap, an approval parks the streak on the send button, the run finishes and fades back to idle, then a failed run turns it red](media/slate-effects.gif)
+
+![The same effects in Coolnight Light](media/coolnight-light-effects.gif)
+
 - **No outlines:** no border on the message box, your messages, code blocks, buttons, inputs, menus or the sidebar edge. Surfaces are separated by shade and soft glows instead.
-- **Message box streak:** idle colors while you're typing. When you send, it makes one quick bright lap, then orbits in a palette picked at random for that send, and the glow under the box takes the same color.
-- **Sidebar working corner:** a thread that's working gets a small glowing triangle in its card's top-left corner. The open thread's corner matches its streak's palette. Threads you've navigated away from show the theme's base streak color, because their pick isn't on screen for the theme to read.
+- **Message box streak:** calm idle colors. When you send, it makes one quick bright lap, then orbits in a palette picked at random for that send, and the glow under the box takes the same color.
+- **Draft speed-up:** while the box is focused and holds a draft, the idle streak orbits about 1.5 times faster.
+- **Approval pause:** while a request waits for your approval, the streak parks its head on the send button and pulses.
+- **Finish lap:** when a run ends, the streak keeps orbiting while its colors fade from the run's palette back to idle.
+- **Error flare:** when a run fails, the streak turns red (the theme's error color), holds still and pulses, then fades back to idle and orbits again.
+- **Sidebar corner:** a thread that's working gets a small glowing triangle in its card's top-left corner. The open thread's corner matches its streak's palette. Threads you've navigated away from show the theme's base streak color, because their pick isn't on screen for the theme to read. A thread waiting for approval pulses in the theme's warning color, and a failed run you haven't opened yet holds steady in its error color.
 - **Working cues:** the "Working" status in the sidebar and the live "Thinking" and tool lines shimmer, and their icons pulse gently.
 - **Frosted panels:** menus, popovers, dialogs and the thread details card blur what's behind them.
 - **Small motion:** messages rise in as they appear, menus scale up from where they open, sidebar rows ease on hover, and the send button glows and presses down.
@@ -147,10 +155,12 @@ Every theme is generated. Edit the sources in `src/`, not the JSON in `themes/`.
 - [`src/engine.ts`](src/engine.ts) holds the shared CSS. Each theme in [`src/themes/`](src/themes) supplies its colors, `--cs-*` tokens, idle streak and working palettes. A theme can also give light mode its own idle streak and palettes (`light`), as Coolnight, Abyss, Aurora and Forest do, and add its own CSS (`extraCss`), as Aurora does for its bands.
 - `bun run build` writes `themes/<id>.json`.
 - `bun scripts/apply.ts <id>` installs a built theme into `~/.t3/userdata/themes`. The app watches that folder, so a theme that's already selected updates live.
-- `bun run gifs [id ...]` re-records the GIFs in `media/`. Add `--light` to record light mode. It needs Google Chrome and ffmpeg.
+- `bun run gifs [id ...]` re-records the GIFs in `media/`. Add `--light` to record light mode, or `--effects` for the longer effects demo (`<id>-effects.gif`). It needs Google Chrome and ffmpeg.
 
 ## Notes
 
 - Built and tested on T3 Code Nightly in dark mode. Light modes haven't been checked as closely in the real app.
 - The CSS relies on some of the app's internal attributes and labels, such as the "Stop generation" button, the sidebar's "Working" status and the `live-tool-shine` class. A T3 Code update that renames them can switch off individual effects. The colors keep working either way.
 - Themes can't run code, so the "random" palette comes from a hidden selector on the page root. It steps through the palettes every 0.3 seconds while the box is idle and freezes when the agent starts working. Which palette you get depends on how long the box sat idle. If you apply a theme mid-run, the first palette holds until the run ends.
+- The error flare keys off the error row a failed run leaves in the timeline, since the app marks a failure as seen as soon as it's on screen. So it also plays when you open a thread whose last run failed, or scroll an older error back into view.
+- The draft speed-up reacts to having a draft, not to keystrokes, since CSS can't see typing itself.

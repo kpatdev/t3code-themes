@@ -42,6 +42,18 @@ const WORKING =
 const WORKING_BUTTONS = `:is(${WORKING.slice(5, -1)})`;
 /** the sidebar row's "Working" / "Setting up" status (the snooze wake time shares the color, not font-medium) */
 const SIDEBAR_WORKING = ':has(span.font-medium.text-info-foreground)';
+/** the sidebar row's "Failed" status (an unseen failed run) */
+const SIDEBAR_FAILED = ':has(span.font-medium.text-error-foreground)';
+/** the sidebar row's "Approval" status (Limited and Woke share the color, so match its shield icon too) */
+const SIDEBAR_APPROVAL = ':has(span.font-medium.text-warning-foreground [class*="shield-question"])';
+/** an approval request that is still waiting for an answer (answered ones become work entries) */
+const PENDING_APPROVAL = '[data-v2-item-type="approval_request"]:not([data-work-entry-id])';
+/** the error row a failed run leaves in the timeline */
+const TIMELINE_ERROR = '[data-v2-item-type="error"]';
+/** the message box is focused and holds a draft (the placeholder only renders while it's empty) */
+const DRAFTING = ':focus-within:not(:has(div.text-placeholder.col-start-1))';
+/** angle where the streak's head sits on the send button (bottom right of a wide box) */
+const AWAIT_ANGLE = "106deg";
 const PICK_STEP_S = 0.3;
 
 const vars = (t: Record<string, string>) =>
@@ -60,20 +72,25 @@ export function buildCss(t: ThemeDef): string {
   const frames = (ps: Palette[]) =>
     ps.map((p, i) => ` ${pct(i, n)}{--cs-w0:${p.w0};--cs-w1:${p.w1};--cs-w2:${p.w2};--cs-w3:${p.w3};--cs-wh:${p.wh}}`).join("\n");
   const keyframes = frames(t.palettes);
-  const idleRing = (c: ThemeDef["idle"]) =>
-    `conic-gradient(from var(--cs-a),transparent 0deg,transparent 220deg,${c[0]} 250deg,${c[1]} 275deg,${c[2]} 300deg,${c[3]} 322deg,${c[4]} 342deg,${c[5]} 352deg,transparent 360deg)`;
+  const idleVars = (c: ThemeDef["idle"]) => c.map((x, i) => `--cs-r${i}:${x}`).join(";");
+  const ringFrom = "from calc(var(--cs-a) + var(--cs-b) + var(--cs-c))";
+  const idleRing = `conic-gradient(${ringFrom},transparent 0deg,transparent 220deg,var(--cs-r0) 250deg,var(--cs-r1) 275deg,var(--cs-r2) 300deg,var(--cs-r3) 322deg,var(--cs-r4) 342deg,var(--cs-r5) 352deg,transparent 360deg)`;
+  const workRing = `conic-gradient(${ringFrom},transparent 0deg,transparent 230deg,var(--cs-w0) 255deg,var(--cs-w1) 285deg,var(--cs-w2) 315deg,var(--cs-w3) 340deg,var(--cs-wh) 352deg,transparent 360deg)`;
+  const rTransition = [0, 1, 2, 3, 4, 5].map((i) => `--cs-r${i} 2.4s cubic-bezier(.6,0,.4,1)`).join(",");
+  const modeColor = (mode: "light" | "dark", k: string) =>
+    (t.appearance === mode ? t.colors[k] : t.variants[mode]?.[k]) ?? t.colors[k]!;
   const L = t.light;
   if (L && L.palettes.length !== n) throw new Error(`${t.id}: light palettes must match the dark count (${n})`);
   const lightCss = !L
     ? ""
     : `/* light mode: its own idle streak and palettes */
-:root:not(.dark) [data-slot="composer-host"]:not(${WORKING})::after{background:${idleRing(L.idle)} !important}
-:root:not(.dark) [data-thread-item]{--cs-dot:${L.palettes[n - 1]!.w2}}
+:root:not(.dark) [data-slot="composer-host"]:not(${WORKING})::after{${idleVars(L.idle)}}
+:root:not(.dark){--cs-dot-base:${L.palettes[n - 1]!.w2}}
 ${n > 1 ? `@keyframes cs-pick-l{\n${frames(L.palettes)}\n}\n:root:not(.dark){animation-name:cs-pick-l}\n` : `:root:not(.dark){${(["w0", "w1", "w2", "w3", "wh"] as const).map((k) => `--cs-${k}:${L.palettes[0]![k]}`).join(";")}}\n`}`;
 
   return `/* ${t.name}, built by the t3code-themes streak engine. Light first; .dark after to win */
-:root{${vars(t.tokens.light)}}
-.dark{${vars(t.tokens.dark)}}
+:root{${vars(t.tokens.light)};--cs-err:${modeColor("light", "error")};--cs-warn:${modeColor("light", "warning")};--cs-dot-base:${init.w2}}
+.dark{${vars(t.tokens.dark)};--cs-err:${modeColor("dark", "error")};--cs-warn:${modeColor("dark", "warning")}}
 ::selection{background:var(--cs-sel)}
 .chat-markdown a{color:var(--cs-link)}
 ::-webkit-scrollbar-thumb,[data-slot="scroll-area-thumb"]{background:var(--cs-thumb) !important;border-radius:999px}
@@ -94,12 +111,17 @@ ${n > 1 ? `@keyframes cs-pick-l{\n${frames(L.palettes)}\n}\n:root:not(.dark){ani
 [data-thread-item]>*{transition:background-color .2s ease,transform .25s cubic-bezier(.2,.8,.2,1)}
 [data-thread-item]:hover>*{transform:translateX(2px)}
 
-/* sidebar working corner: a running thread gets a small glowing triangle tucked into its card's top-left corner
+/* sidebar corner: a running thread gets a small glowing triangle tucked into its card's top-left corner
    (the card clips it to its rounded edge), the open thread's corner shows the palette its
-   streak picked; threads you've left show the base streak color (their pick isn't on screen to read) */
-[data-thread-item]{--cs-dot:${init.w2}}
+   streak picked; threads you've left show the base streak color (their pick isn't on screen to read).
+   A thread waiting for approval pulses amber; a failed run you haven't opened yet holds steady red. */
+[data-thread-item]{--cs-dot:var(--cs-dot-base)}
 [data-thread-item]:has([data-sidebar-row][aria-current="page"]){--cs-dot:var(--cs-w2)}
-[data-thread-item]${SIDEBAR_WORKING} [data-sidebar-row]::before{content:"";position:absolute;top:0;left:0;width:13px;height:13px;background:linear-gradient(135deg,var(--cs-dot) 0 46%,transparent 54%);pointer-events:none;z-index:2;animation:cs-dot 1.8s ease-in-out infinite}
+[data-thread-item]:is(${SIDEBAR_WORKING},${SIDEBAR_APPROVAL},${SIDEBAR_FAILED}) [data-sidebar-row]::before{content:"";position:absolute;top:0;left:0;width:13px;height:13px;background:linear-gradient(135deg,var(--cs-dot) 0 46%,transparent 54%);pointer-events:none;z-index:2;animation:cs-dot 1.8s ease-in-out infinite}
+[data-thread-item]${SIDEBAR_APPROVAL}{--cs-dot:var(--cs-warn)}
+[data-thread-item]${SIDEBAR_APPROVAL} [data-sidebar-row]::before{animation-duration:1s}
+[data-thread-item]${SIDEBAR_FAILED}{--cs-dot:var(--cs-err)}
+[data-thread-item]${SIDEBAR_FAILED} [data-sidebar-row]::before{animation:none;opacity:.9}
 @keyframes cs-dot{0%,100%{opacity:.55}50%{opacity:1}}
 
 /* header: translucent, blurred, no bottom line */
@@ -146,18 +168,44 @@ ${n > 1 ? `@keyframes cs-pick-l{\n${frames(L.palettes)}\n}\n:root:not(.dark){ani
    long side and quickens near the corners. Idle: a calm streak. Working: one bright lap, then a steady orbit, in a
    palette picked per send. Themes can't run code, so the "random" pick is a hidden selector (cs-pick, on the page
    root so the sidebar shares it) that ticks through the palettes every ${PICK_STEP_S}s while idle and freezes the
-   moment the agent starts working. */
+   moment the agent starts working.
+   Extras: the idle streak speeds up while you have a draft (a second, paused rotation added to the angle, so it
+   never jumps); when a run ends the streak keeps orbiting while its colors fade from the palette back to idle
+   (registered colors with a transition, which only fires on a change, not on load); when a run fails it turns red,
+   stops and pulses, then fades back; while an approval waits it parks its head on the send button and pulses. */
 @property --cs-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --cs-b{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --cs-c{syntax:'<angle>';inherits:false;initial-value:0deg}
+${t.idle.map((c, i) => `@property --cs-r${i}{syntax:'<color>';inherits:false;initial-value:${c}}`).join("\n")}
 @property --cs-w0{syntax:'<color>';inherits:true;initial-value:${init.w0}}
 @property --cs-w1{syntax:'<color>';inherits:true;initial-value:${init.w1}}
 @property --cs-w2{syntax:'<color>';inherits:true;initial-value:${init.w2}}
 @property --cs-w3{syntax:'<color>';inherits:true;initial-value:${init.w3}}
 @property --cs-wh{syntax:'<color>';inherits:true;initial-value:${init.wh}}
 /* ${t.palettes.map((p) => p.name).join(", ")} */
-${n > 1 ? `@keyframes cs-pick{\n${keyframes}\n}\n:root{animation:cs-pick ${pickDur} step-end infinite}\n:root:has([data-slot="composer-host"] ${WORKING_BUTTONS}){animation-play-state:paused}\n` : ""}
-[data-slot="composer-host"]::after{border:0 !important;padding:${w}px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;background:${idleRing(t.idle)} !important;opacity:1;animation:cs-orbit 4.5s linear infinite}
-[data-slot="composer-host"]${WORKING}::after{background:conic-gradient(from var(--cs-a),transparent 0deg,transparent 230deg,var(--cs-w0) 255deg,var(--cs-w1) 285deg,var(--cs-w2) 315deg,var(--cs-w3) 340deg,var(--cs-wh) 352deg,transparent 360deg) !important;opacity:1;animation:cs-orbit 1.4s cubic-bezier(.4,0,.2,1) 1,cs-orbit 4.5s linear 1.4s infinite}
+${n > 1 ? `@keyframes cs-pick{\n${keyframes}\n}\n:root{animation:cs-pick ${pickDur} step-end infinite}\n:root:has([data-slot="composer-host"] ${WORKING_BUTTONS}),:root:has(${PENDING_APPROVAL}){animation-play-state:paused}\n` : ""}
+/* rotation: three angles add up. --cs-a is one steady orbit that never restarts (Chrome keeps a running animation
+   across rule changes when its name and spot in the list stay the same), --cs-b is a one-off extra lap at send (or a
+   counter-spin that holds the head still while the error flare plays), --cs-c is the draft speed-up, paused unless
+   you have a draft. */
+[data-slot="composer-host"]::after{border:0 !important;padding:${w}px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;background:${idleRing} !important;${idleVars(t.idle)};transition:${rTransition};opacity:1}
+[data-slot="composer-host"]::after{animation:cs-orbit 4.5s linear infinite,cs-spin-c 9s linear infinite;animation-play-state:running,paused}
+[data-slot="composer-host"]${WORKING}::after{background:${workRing} !important;--cs-r0:var(--cs-w0);--cs-r1:var(--cs-w1);--cs-r2:var(--cs-w2);--cs-r3:var(--cs-w2);--cs-r4:var(--cs-w3);--cs-r5:var(--cs-wh);transition:none;opacity:1}
+[data-slot="composer-host"]${WORKING}::after{animation:cs-orbit 4.5s linear infinite,cs-spin-c 9s linear infinite,cs-lap 1.4s cubic-bezier(.4,0,.2,1) 1;animation-play-state:running,paused,running}
+[data-slot="composer-host"]${DRAFTING}::after{animation-play-state:running}
 @keyframes cs-orbit{from{--cs-a:0deg}to{--cs-a:360deg}}
+@keyframes cs-lap{from{--cs-b:0deg}to{--cs-b:360deg}}
+@keyframes cs-spin-c{from{--cs-c:0deg}to{--cs-c:360deg}}
+/* error flare: the open thread shows the error row a failed run leaves; the streak turns red and holds still (the
+   counter-spin cancels the orbit for one full period, so it ends where it started), pulses, then fades back to idle.
+   It also plays when you open a thread whose last run failed. */
+:root:has(${TIMELINE_ERROR}) [data-slot="composer-host"]:not(${WORKING})::after{animation:cs-orbit 4.5s linear infinite,cs-spin-c 9s linear infinite,cs-hold 4.5s linear 1,cs-flare 4.5s ease-out 1;animation-play-state:running,paused,running,running}
+@keyframes cs-hold{from{--cs-b:0deg}to{--cs-b:-360deg}}
+@keyframes cs-flare{0%,50%{--cs-r0:color-mix(in srgb,var(--cs-err) 25%,transparent);--cs-r1:color-mix(in srgb,var(--cs-err) 60%,transparent);--cs-r2:var(--cs-err);--cs-r3:var(--cs-err);--cs-r4:color-mix(in srgb,var(--cs-err) 75%,#fff);--cs-r5:color-mix(in srgb,var(--cs-err) 45%,#fff)}0%,20%,40%{opacity:1}10%,30%{opacity:.35}50%{opacity:1}}
+/* approval pause: while a request waits for you, the streak parks its head on the send button and pulses */
+:root:has(${PENDING_APPROVAL}) [data-slot="composer-host"]::after{background:${workRing} !important;--cs-a:${AWAIT_ANGLE};--cs-b:0deg;--cs-c:0deg}
+:root:has(${PENDING_APPROVAL}) [data-slot="composer-host"]::after{animation:cs-await 1.6s ease-in-out infinite !important}
+@keyframes cs-await{0%,100%{opacity:.4}50%{opacity:1}}
 ${lightCss}${t.lightInvert ? `:root:not(.dark) [data-slot="composer-host"]::after,:root:not(.dark) [data-sidebar-row]::before{filter:invert(1)}\n` : ""}
 /* send button: glow on hover, press-down on click */
 [data-chat-composer-form] button[type="submit"]{transition:box-shadow .25s ease,transform .12s ease,background-color .2s ease}
@@ -176,7 +224,7 @@ ${lightCss}${t.lightInvert ? `:root:not(.dark) [data-slot="composer-host"]::afte
 [data-thread-details-card] [data-thread-details-unit],[data-thread-details-card] [data-thread-details-block]{border-color:transparent !important}
 
 /* respect Reduce motion */
-@media (prefers-reduced-motion: reduce){[data-workspace-area="conversation"]::after,[data-timeline-row-kind],[data-timeline-row-kind] svg,.live-tool-shine,[data-thread-item] [class*="text-info-foreground"],[data-sidebar-row]::before,:root,[data-slot="composer-host"],[data-slot="popover-popup"],[data-slot="menu-popup"],[data-slot="dialog-popup"]{animation:none !important}[data-thread-item]>*{transition:none !important}[data-slot="composer-host"]::after{opacity:0 !important}[data-thread-item]:hover>*{transform:none}}
+@media (prefers-reduced-motion: reduce){[data-workspace-area="conversation"]::after,[data-timeline-row-kind],[data-timeline-row-kind] svg,.live-tool-shine,[data-thread-item] [class*="text-info-foreground"],[data-sidebar-row]::before,:root,[data-slot="composer-host"]::after,[data-slot="composer-host"],[data-slot="popover-popup"],[data-slot="menu-popup"],[data-slot="dialog-popup"]{animation:none !important}[data-thread-item]>*{transition:none !important}[data-slot="composer-host"]::after{opacity:0 !important}[data-thread-item]:hover>*{transform:none}}
 ${t.extraCss ? `\n/* ${t.name} */\n${t.extraCss}\n` : ""}`;
 }
 
