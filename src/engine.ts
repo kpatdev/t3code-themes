@@ -31,8 +31,10 @@ export type ThemeDef = {
   lightInvert?: boolean;
   /** light-mode idle streak and working palettes (same count as `palettes`), for palettes that only read on dark */
   light?: { idle: ThemeDef["idle"]; palettes: Palette[] };
-  /** theme-specific CSS appended after the engine's */
-  extraCss?: string;
+  /** theme-specific CSS appended after the engine's (a function gets told whether it's the plain build) */
+  extraCss?: string | ((o: { plain: boolean }) => string);
+  /** description for the plain build, when the generated one doesn't fit */
+  plainDescription?: string;
 };
 
 /** the app shows one of these buttons while the agent works (stop, or queue/steer once you type) */
@@ -63,7 +65,11 @@ const vars = (t: Record<string, string>) =>
 
 const pct = (i: number, n: number) => `${+((i * 100) / n).toFixed(3)}%`;
 
-export function buildCss(t: ThemeDef): string {
+/** plain: the same colors and surfaces, with no streak (or its effects), no sidebar corner and no glows */
+export type BuildOpts = { plain?: boolean };
+
+export function buildCss(t: ThemeDef, { plain = false }: BuildOpts = {}): string {
+  const fx = (css: string) => (plain ? "" : css);
   const n = t.palettes.length;
   if (n < 1) throw new Error(`${t.id}: needs at least one working palette`);
   const pickDur = `${+(n * PICK_STEP_S).toFixed(2)}s`;
@@ -96,12 +102,12 @@ ${n > 1 ? `@keyframes cs-pick-l{\n${frames(L.palettes)}\n}\n:root:not(.dark){ani
 ::-webkit-scrollbar-thumb,[data-slot="scroll-area-thumb"]{background:var(--cs-thumb) !important;border-radius:999px}
 ::-webkit-scrollbar-thumb:hover,[data-slot="scroll-area-thumb"]:hover{background:var(--cs-thumb-hover) !important}
 
-/* gradient glow (dark top, glow at bottom) + grain + one wide, centered glow that drifts gently */
-[data-workspace-area="conversation"]{position:relative;isolation:isolate;overflow:clip;background:linear-gradient(0deg,var(--cs-glow) 0%,transparent 55%),var(--background,transparent) !important}
+/* ${plain ? "flat background + grain" : "gradient glow (dark top, glow at bottom) + grain + one wide, centered glow that drifts gently"} */
+[data-workspace-area="conversation"]{position:relative;isolation:isolate;overflow:clip;background:${fx("linear-gradient(0deg,var(--cs-glow) 0%,transparent 55%),")}var(--background,transparent) !important}
 [data-workspace-area="conversation"]::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:var(--cs-grain);mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-[data-workspace-area="conversation"]::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-15%;height:65%;z-index:-2;pointer-events:none;background:radial-gradient(60% 75% at 50% 100%,var(--cs-drift),transparent 80%);animation:cs-drift 36s ease-in-out infinite alternate;will-change:transform}
+${fx(`[data-workspace-area="conversation"]::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-15%;height:65%;z-index:-2;pointer-events:none;background:radial-gradient(60% 75% at 50% 100%,var(--cs-drift),transparent 80%);animation:cs-drift 36s ease-in-out infinite alternate;will-change:transform}
 @keyframes cs-drift{0%{transform:translate3d(-3%,0,0) scale(1)}50%{transform:translate3d(0,-2%,0) scale(1.05)}100%{transform:translate3d(3%,0,0) scale(1)}}
-.messages-timeline-scroll{background:transparent !important}
+`)}.messages-timeline-scroll{background:transparent !important}
 
 /* no sidebar edge */
 [data-app-sidebar],[data-slot="sidebar-container"],[data-slot="sidebar-inner"],[data-slot="sidebar"]{border-color:transparent !important}
@@ -111,7 +117,7 @@ ${n > 1 ? `@keyframes cs-pick-l{\n${frames(L.palettes)}\n}\n:root:not(.dark){ani
 [data-thread-item]>*{transition:background-color .2s ease,transform .25s cubic-bezier(.2,.8,.2,1)}
 [data-thread-item]:hover>*{transform:translateX(2px)}
 
-/* sidebar corner: a running thread gets a small glowing triangle tucked into its card's top-left corner
+${fx(`/* sidebar corner: a running thread gets a small glowing triangle tucked into its card's top-left corner
    (the card clips it to its rounded edge), the open thread's corner shows the palette its
    streak picked; threads you've left show the base streak color (their pick isn't on screen to read).
    A thread waiting for approval pulses amber; a failed run you haven't opened yet holds steady red. */
@@ -123,7 +129,7 @@ ${n > 1 ? `@keyframes cs-pick-l{\n${frames(L.palettes)}\n}\n:root:not(.dark){ani
 [data-thread-item]${SIDEBAR_FAILED}{--cs-dot:var(--cs-err)}
 [data-thread-item]${SIDEBAR_FAILED} [data-sidebar-row]::before{animation:none;opacity:.9}
 @keyframes cs-dot{0%,100%{opacity:.55}50%{opacity:1}}
-
+`)}
 /* header: translucent, blurred, no bottom line */
 [data-chat-header]{background:var(--cs-header) !important;-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-color:transparent !important;box-shadow:none !important}
 
@@ -151,19 +157,19 @@ ${n > 1 ? `@keyframes cs-pick-l{\n${frames(L.palettes)}\n}\n:root:not(.dark){ani
 .chat-markdown-codeblock{border-radius:10px;border-color:transparent !important}
 [data-user-message-bubble]{border-color:transparent !important;outline:none !important}
 
-/* composer: no stroke, centered even glow, gentle breathing while focused, brighter glow while the agent works */
+/* composer: no stroke${fx(", centered even glow, gentle breathing while focused, brighter glow while the agent works")} */
 [data-slot="composer-shell"],[data-slot="composer-host"]{--chat-composer-outline:transparent !important;--chat-composer-contrast-outline:transparent !important;--chat-composer-highlight:transparent !important}
 [data-slot="composer-host"]::after{border-color:transparent !important;box-shadow:none !important}
 [data-slot="composer-host"]{border-color:transparent !important;outline:none !important}
-[data-slot="composer-host"]:not(:focus-within):not(${WORKING.slice(1)}){box-shadow:0 0 28px -10px var(--cs-rest-shadow) !important}
+${fx(`[data-slot="composer-host"]:not(:focus-within):not(${WORKING.slice(1)}){box-shadow:0 0 28px -10px var(--cs-rest-shadow) !important}
 [data-slot="composer-host"]:focus-within{animation:cs-breathe 4.5s ease-in-out infinite}
 @keyframes cs-breathe{0%,100%{box-shadow:0 0 36px -8px var(--cs-focus-glow)}50%{box-shadow:0 0 44px -6px var(--cs-focus-glow-hi)}}
 [data-slot="composer-host"]${WORKING}{animation:cs-work-glow 3s ease-in-out infinite !important}
 @keyframes cs-work-glow{0%,100%{box-shadow:0 0 44px -6px color-mix(in srgb,var(--cs-w2) 25%,transparent)}50%{box-shadow:0 0 56px -4px color-mix(in srgb,var(--cs-w2) 40%,transparent)}}
-[data-slot="composer-host"] *:focus,[data-slot="composer-host"] *:focus-visible{outline:none !important}
+`)}[data-slot="composer-host"] *:focus,[data-slot="composer-host"] *:focus-visible{outline:none !important}
 .composer-tiptap,.composer-tiptap *{caret-color:var(--cs-accent)}
 
-/* light streak around the composer: a ${w}px ring on the box's own rounded outline (composer-host::after, the app's
+${fx(`/* light streak around the composer: a ${w}px ring on the box's own rounded outline (composer-host::after, the app's
    emptied outline layer), lit by a sweep that rotates around the box's center, so it eases through the middle of each
    long side and quickens near the corners. Idle: a calm streak. Working: one bright lap, then a steady orbit, in a
    palette picked per send. Themes can't run code, so the "random" pick is a hidden selector (cs-pick, on the page
@@ -207,14 +213,14 @@ ${n > 1 ? `@keyframes cs-pick{\n${keyframes}\n}\n:root{animation:cs-pick ${pickD
 :root:has(${PENDING_APPROVAL}) [data-slot="composer-host"]::after{animation:cs-await 1.6s ease-in-out infinite !important}
 @keyframes cs-await{0%,100%{opacity:.4}50%{opacity:1}}
 ${lightCss}${t.lightInvert ? `:root:not(.dark) [data-slot="composer-host"]::after,:root:not(.dark) [data-sidebar-row]::before{filter:invert(1)}\n` : ""}
-/* send button: glow on hover, press-down on click */
+`)}/* send button: glow on hover, press-down on click */
 [data-chat-composer-form] button[type="submit"]{transition:box-shadow .25s ease,transform .12s ease,background-color .2s ease}
-[data-chat-composer-form] button[type="submit"]:not(:disabled):hover{box-shadow:0 0 0 4px var(--cs-sel),0 6px 20px -4px var(--cs-send-glow)}
-[data-chat-composer-form] button[type="submit"]:not(:disabled):active{transform:scale(.92)}
+${fx(`[data-chat-composer-form] button[type="submit"]:not(:disabled):hover{box-shadow:0 0 0 4px var(--cs-sel),0 6px 20px -4px var(--cs-send-glow)}
+`)}[data-chat-composer-form] button[type="submit"]:not(:disabled):active{transform:scale(.92)}
 
 /* buttons and inputs: fill only, soft glow on focus */
 [data-slot="button"],[data-slot="input"],[data-slot="select-trigger"]{border-color:transparent !important}
-[data-slot="input"]:focus-within,[data-slot="select-trigger"]:focus-visible{border-color:transparent !important;box-shadow:0 0 0 1px transparent,0 0 18px -4px var(--cs-focus-glow) !important}
+[data-slot="input"]:focus-within,[data-slot="select-trigger"]:focus-visible{border-color:transparent !important;box-shadow:${plain ? "none" : "0 0 0 1px transparent,0 0 18px -4px var(--cs-focus-glow)"} !important}
 
 /* floating panels + thread details card: frosted, no stroke */
 [data-slot="popover-popup"],[data-slot="menu-popup"],[data-slot="dialog-popup"],[data-thread-details-card]{background:var(--cs-pop) !important;-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border-color:transparent !important;box-shadow:0 20px 44px -14px var(--cs-pop-shadow) !important}
@@ -225,20 +231,27 @@ ${lightCss}${t.lightInvert ? `:root:not(.dark) [data-slot="composer-host"]::afte
 
 /* respect Reduce motion */
 @media (prefers-reduced-motion: reduce){[data-workspace-area="conversation"]::after,[data-timeline-row-kind],[data-timeline-row-kind] svg,.live-tool-shine,[data-thread-item] [class*="text-info-foreground"],[data-sidebar-row]::before,:root,[data-slot="composer-host"]::after,[data-slot="composer-host"],[data-slot="popover-popup"],[data-slot="menu-popup"],[data-slot="dialog-popup"]{animation:none !important}[data-thread-item]>*{transition:none !important}[data-slot="composer-host"]::after{opacity:0 !important}[data-thread-item]:hover>*{transform:none}}
-${t.extraCss ? `\n/* ${t.name} */\n${t.extraCss}\n` : ""}`;
+${t.extraCss ? `\n/* ${t.name} */\n${typeof t.extraCss === "function" ? t.extraCss({ plain }) : t.extraCss}\n` : ""}`;
 }
 
-export function buildTheme(t: ThemeDef) {
+export function buildTheme(t: ThemeDef, opts: BuildOpts = {}) {
   return {
     version: 1,
-    id: t.id,
-    name: t.name,
+    id: opts.plain ? `${t.id}-plain` : t.id,
+    name: opts.plain ? `${t.name} Plain` : t.name,
     appearance: t.appearance,
-    description: t.description,
+    description: opts.plain ? plainDescription(t) : t.description,
     canvas: t.colors.canvas,
     accent: t.colors.accent,
     colors: t.colors,
     variants: t.variants,
-    css: buildCss(t),
+    css: buildCss(t, opts),
   };
+}
+
+/** the plain build's description: the theme's own, cut before the streak sentence and its glow mentions */
+function plainDescription(t: ThemeDef) {
+  if (t.plainDescription) return t.plainDescription;
+  const lead = t.description.split(/, (?:and )?(?:a |an )?[^,]*streak/i)[0]!.replace(/,? ?(?:and )?(?:a |an )?[^,]*glow[^,]*/gi, "");
+  return `${lead.replace(/[.,]\s*$/, "")}. Plain version: the same colors with no streak, effects or glows.`;
 }

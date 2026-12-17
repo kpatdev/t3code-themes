@@ -74,7 +74,8 @@ export const aurora: ThemeDef = {
     dark: tokens({ accent: "#6af0b0", canvas: "#060a10", pop: "#0f1620b0", shimBase: "#7f90a2", shimHi: "#ffffff", shimInfoHi: "#e4fff2", thumb: "#1c2838", dark: true }),
   },
   // aurora bands: a diagonal veil across the chat plus two glows (green, violet) drifting at the bottom
-  extraCss: `[data-workspace-area="conversation"]{background:linear-gradient(170deg,transparent 30%,var(--cs-band-a) 50%,var(--cs-band-b) 65%,transparent 80%),linear-gradient(0deg,var(--cs-glow) 0%,transparent 55%),var(--background) !important}
+  // the plain build keeps the bands but drops the glow from below
+  extraCss: ({ plain }) => `[data-workspace-area="conversation"]{background:linear-gradient(170deg,transparent 30%,var(--cs-band-a) 50%,var(--cs-band-b) 65%,transparent 80%),${plain ? "" : "linear-gradient(0deg,var(--cs-glow) 0%,transparent 55%),"}var(--background) !important}
 [data-workspace-area="conversation"]::after{background:radial-gradient(50% 60% at 30% 100%,var(--cs-band-c),transparent 75%),radial-gradient(45% 55% at 75% 100%,var(--cs-band-d),transparent 75%) !important}
 :root{--cs-band-a:#1a9a6a0a;--cs-band-b:#5a4ac80c;--cs-band-c:#1a9a6a14;--cs-band-d:#5a4ac814}
 .dark{--cs-band-a:#6af0b012;--cs-band-b:#8a6aff14;--cs-band-c:#6af0b022;--cs-band-d:#8a6aff22}`,

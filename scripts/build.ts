@@ -1,4 +1,4 @@
-// Builds every engine theme in src/themes into themes/<id>.json.
+// Builds every engine theme in src/themes into themes/<id>.json, plus a plain version (no streak or glows) as themes/<id>-plain.json.
 import { buildTheme, type ThemeDef } from "../src/engine";
 import { themes } from "../src/themes";
 
@@ -11,7 +11,9 @@ function check(t: ThemeDef) {
 
 for (const t of themes) {
   check(t);
-  const out = buildTheme(t);
-  await Bun.write(`themes/${t.id}.json`, JSON.stringify(out, null, 2) + "\n");
-  console.log(`themes/${t.id}.json  css ${out.css.length} chars, ${t.palettes.length} palettes`);
+  for (const plain of [false, true]) {
+    const out = buildTheme(t, { plain });
+    await Bun.write(`themes/${out.id}.json`, JSON.stringify(out, null, 2) + "\n");
+    console.log(`themes/${out.id}.json  css ${out.css.length} chars${plain ? "" : `, ${t.palettes.length} palettes`}`);
+  }
 }

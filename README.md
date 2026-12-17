@@ -124,6 +124,10 @@ Grayscale only: every effect with the color taken out. In light mode the streak 
 
 The original colors: a lighter blue-slate than Slate, a soft off-white light mode and the same steel-blue accent. It has the same streak, palettes and effects as Slate. It was called Cool Slate.
 
+## Plain versions
+
+Every theme also comes as a plain version, `themes/<id>-plain.json` (named "Slate Plain", "Coolnight Plain" and so on). It has the same colors, light mode, no-outline look, frosted panels, shimmer and small motion. It drops the streak and all its effects, the sidebar corner, and every glow: the glow at the bottom of the chat, the drifting glow, the message box glow, and the send button and input focus glows. Aurora Plain keeps its aurora bands.
+
 ## What the streak engine does
 
 ![Streak effects in Slate: a draft speeds up the idle streak, a send makes one lap, an approval parks the streak on the send button, the run finishes and fades back to idle, then a failed run turns it red](media/slate-effects.gif)
@@ -153,7 +157,7 @@ All animations turn off when "Reduce motion" is on in macOS.
 Every theme is generated. Edit the sources in `src/`, not the JSON in `themes/`.
 
 - [`src/engine.ts`](src/engine.ts) holds the shared CSS. Each theme in [`src/themes/`](src/themes) supplies its colors, `--cs-*` tokens, idle streak and working palettes. A theme can also give light mode its own idle streak and palettes (`light`), as Coolnight, Abyss, Aurora and Forest do, and add its own CSS (`extraCss`), as Aurora does for its bands.
-- `bun run build` writes `themes/<id>.json`.
+- `bun run build` writes `themes/<id>.json` and the plain version `themes/<id>-plain.json`. The plain build is the same engine with `plain: true`, and a theme's `extraCss` can be a function that receives that flag, as Aurora's does.
 - `bun scripts/apply.ts <id>` installs a built theme into `~/.t3/userdata/themes`. The app watches that folder, so a theme that's already selected updates live.
 - `bun run gifs [id ...]` re-records the GIFs in `media/`. Add `--light` to record light mode, or `--effects` for the longer effects demo (`<id>-effects.gif`). It needs Google Chrome and ffmpeg.
 

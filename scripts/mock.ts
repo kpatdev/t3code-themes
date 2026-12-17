@@ -1,9 +1,9 @@
 // A mock of the T3 Code window with the same data attributes the theme CSS targets, used for GIFs and previews.
 // The page exposes send() (idle to working) and, for the effects demo, draft(), approve(), resolve(), finish() and fail().
-import { buildTheme, type ThemeDef } from "../src/engine";
+import { buildTheme, type BuildOpts, type ThemeDef } from "../src/engine";
 
-export function page(t: ThemeDef, mode: "light" | "dark") {
-  const built = buildTheme(t);
+export function page(t: ThemeDef, mode: "light" | "dark", opts: BuildOpts = {}) {
+  const built = buildTheme(t, opts);
   const c = { ...built.colors, ...(mode !== t.appearance ? (built.variants as any)[mode] : {}) } as Record<string, string>;
   const row = (project: string, title: string, age: string, id: string) =>
     `<li data-thread-item="${id}"><div data-sidebar-row="${id}" class="row"><div class="l1"><span class="mono">${project.slice(0, 2).toUpperCase()}</span><span class="proj">${project}</span><span class="st" data-st>${age}</span></div><div class="ttl">${title}</div></div></li>`;
